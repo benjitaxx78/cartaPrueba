@@ -11,8 +11,76 @@
         <h1>Comidas</h1>
     </header>
     <main>
-        <section aria-label="Opciones de comidas"></section>
+        <section id="lista-productos" class="lista-productos" aria-label="Opciones de comidas">
+            <p>Cargando carta...</p>
+        </section>
         <a class="back-link" href="index.html">Volver a la carta</a>
     </main>
+
+    <script>
+        const USUARIO = "benjitaxx78";
+        const REPO = "cartaPrueba";
+        const CARPETA = "contenido/comidas"; // Cambiá esto a bebidas o postres en los otros HTML
+
+        async function cargarProductos() {
+            const contenedor = document.getElementById("lista-productos");
+            try {
+                const res = await fetch(`https://api.github.com/repos/${USUARIO}/${REPO}/contents/${CARPETA}`);
+                if (!res.ok) {
+                    contenedor.innerHTML = "<p>Todavía no hay productos cargados.</p>";
+                    return;
+                }
+                const archivos = await res.json();
+                const mdFiles = archivos.filter(f => f.name.endsWith(".md"));
+
+                if (mdFiles.length === 0) {
+                    contenedor.innerHTML = "<p>Todavía no hay productos cargados.</p>";
+                    return;
+                }
+
+                contenedor.innerHTML = "";
+
+                for (const file of mdFiles) {
+                    const fileRes = await fetch(file.download_url);
+                    const text = await fileRes.text();
+                    const producto = parsearFrontmatter(text);
+
+                    if (producto.disponible === false) continue;
+
+                    contenedor.innerHTML += `
+                        <article class="producto-card">
+                            <div class="producto-info">
+                                <h3>${producto.nombre || "Sin nombre"}</h3>
+                                ${producto.descripcion ? `<p>${producto.descripcion}</p>` : ""}
+                                <span class="precio">$${Number(producto.precio || 0).toLocaleString("es-AR")}</span>
+                            </div>
+                            ${producto.imagen ? `<img src="${producto.imagen}" alt="${producto.nombre}">` : ""}
+                        </article>
+                    `;
+                }
+            } catch (error) {
+                console.error(error);
+                contenedor.innerHTML = "<p>Error al cargar la carta.</p>";
+            }
+        }
+
+        function parsearFrontmatter(texto) {
+            const match = texto.match(/---\r?\n([\s\S]*?)\r?\n---/);
+            if (!match) return {};
+            const datos = {};
+            match[1].split("\n").forEach(linea => {
+                const sep = linea.indexOf(":");
+                if (sep === -1) return;
+                const clave = linea.slice(0, sep).trim();
+                let valor = linea.slice(sep + 1).trim().replace(/^["']|["']$/g, "");
+                if (valor === "true") valor = true;
+                if (valor === "false") valor = false;
+                datos[clave] = valor;
+            });
+            return datos;
+        }
+
+        cargarProductos();
+    </script>
 </body>
 </html>

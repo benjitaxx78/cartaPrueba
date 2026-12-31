@@ -1,0 +1,43 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "img/productos"
+public_folder: "/img/productos"
+
+collections:
+  - name: "comidas"
+    label: "Comidas"
+    folder: "contenido/comidas"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Nombre", name: "nombre", widget: "string" }
+      - { label: "Precio", name: "precio", widget: "number", value_type: "int" }
+      - { label: "Descripción", name: "descripcion", widget: "string", required: false }
+      - { label: "Imagen", name: "imagen", widget: "image", required: false }
+      - { label: "Disponible", name: "disponible", widget: "boolean", default: true }
+
+  - name: "bebidas"
+    label: "Bebidas"
+    folder: "contenido/bebidas"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Nombre", name: "nombre", widget: "string" }
+      - { label: "Precio", name: "precio", widget: "number", value_type: "int" }
+      - { label: "Descripción", name: "descripcion", widget: "string", required: false }
+      - { label: "Imagen", name: "imagen", widget: "image", required: false }
+      - { label: "Disponible", name: "disponible", widget: "boolean", default: true }
+
+  - name: "postres"
+    label: "Postres"
+    folder: "contenido/postres"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Nombre", name: "nombre", widget: "string" }
+      - { label: "Precio", name: "precio", widget: "number", value_type: "int" }
+      - { label: "Descripción", name: "descripcion", widget: "string", required: false }
+      - { label: "Imagen", name: "imagen", widget: "image", required: false }
+      - { label: "Disponible", name: "disponible", widget: "boolean", default: true }
